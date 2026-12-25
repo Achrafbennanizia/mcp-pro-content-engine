@@ -1,28 +1,18 @@
 {
   "timezone": "UTC",
-  "posts_per_day": 2,
-  "slots": [
-    "12:30",
-    "19:00"
-  ],
-  "accounts": [
+  "slots": ["12:30", "19:00"],
+  "max_late_hours": 6,
+  "max_upload_mb": 1024,
+  "groups": [
     {
-      "id": "history-instagram",
-      "platform": "instagram",
-      "enabled": true,
-      "credential_env_prefix": "HISTORY_INSTAGRAM"
-    },
-    {
-      "id": "history-youtube",
-      "platform": "youtube",
-      "enabled": true,
-      "credential_env_prefix": "HISTORY_YOUTUBE"
-    },
-    {
-      "id": "history-tiktok",
-      "platform": "tiktok",
-      "enabled": true,
-      "credential_env_prefix": "HISTORY_TIKTOK"
+      "niche": "history-stories",
+      "name": "main",
+      "accounts": [
+        {"platform": "youtube", "credential_env_prefix": "HISTORY_YOUTUBE", "privacy": "private"},
+        {"platform": "instagram", "credential_env_prefix": "HISTORY_INSTAGRAM"},
+        {"platform": "facebook", "credential_env_prefix": "HISTORY_FACEBOOK"},
+        {"platform": "tiktok", "credential_env_prefix": "HISTORY_TIKTOK"}
+      ]
     }
   ]
 }

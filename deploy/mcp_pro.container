@@ -1,0 +1,24 @@
+# Rootless Podman (Quadlet). setup-server.sh fills in @PUBLISH_IP@.
+[Unit]
+Description=mcp_pro MCP server and scheduler
+StartLimitIntervalSec=0
+
+[Container]
+Image=localhost/mcp_pro
+ContainerName=mcp_pro
+EnvironmentFile=%h/mcp_pro.env
+Environment=MCP_PRO_BIND=0.0.0.0 MCP_PRO_PORT=8790
+PublishPort=@PUBLISH_IP@:8790:8790
+Volume=mcp_pro-data:/data
+Volume=%h/accounts.local.json:/data/config/accounts.local.json:ro
+ReadOnly=true
+DropCapability=all
+NoNewPrivileges=true
+PodmanArgs=--memory=256m --cpus=0.5 --pids-limit=100
+
+[Service]
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=default.target
