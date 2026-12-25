@@ -270,13 +270,43 @@ class Publishers(Base):
             with self.assertRaises(RuntimeError):
                 self.run_adapter(youtube)
 
+    def rupload(self, status=200, body=b'{"success": true}'):
+        connection = mock.MagicMock()
+        connection.getresponse.return_value.status = status
+        connection.getresponse.return_value.read.return_value = body
+        return connection, mock.patch.object(meta, "HTTPSConnection", return_value=connection)
+
     def test_instagram_and_facebook(self):
         url = "https://rupload.facebook.com/x"
-        with self.fake(({}, {"id": "c", "uri": url}), ({}, {"success": True}),
-                       ({}, {"status_code": "FINISHED"}), ({}, {"id": "m"})):
+        connection, patched = self.rupload()
+        with patched, self.fake(({}, {"id": "c", "uri": url}), ({}, {"status_code": "FINISHED"}), ({}, {"id": "m"})):
             self.assertEqual(self.run_adapter(meta.instagram)[0], ("published", "media m"))
-        with self.fake(({}, {"video_id": "9", "upload_url": url}), ({}, {"success": True}), ({}, {"success": True})):
+        headers = connection.request.call_args.kwargs["headers"]
+        # Exactly the headers of Meta's curl example.
+        self.assertEqual(sorted(headers), ["Authorization", "Content-Length", "file_size", "offset"])
+        self.assertEqual(headers["file_size"], "10")
+        connection, patched = self.rupload()
+        with patched, self.fake(({}, {"video_id": "9", "upload_url": url}), ({}, {"success": True})):
             self.assertEqual(self.run_adapter(meta.facebook)[0][0], "published")
+
+    def test_refused_instagram_upload_is_retried_with_a_new_container(self):
+        connection, patched = self.rupload()
+        refused = mock.MagicMock(status=400, **{"read.return_value": b'{"debug_info": {}}'})
+        connection.getresponse.side_effect = [refused, connection.getresponse.return_value]
+        new = ({}, {"id": "c", "uri": "https://rupload.facebook.com/x"})
+        with patched, mock.patch("time.sleep"), self.fake(new, new, ({}, {"status_code": "FINISHED"}), ({}, {"id": "m"})):
+            self.assertEqual(self.run_adapter(meta.instagram)[0], ("published", "media m"))
+        self.assertEqual(connection.request.call_count, 2)
+
+    def test_refused_meta_upload_is_not_published(self):
+        connection, patched = self.rupload(400, b'{"debug_info": {}}')
+        new = ({}, {"id": "c", "uri": "https://rupload.facebook.com/x"})
+        with patched, mock.patch("time.sleep"), self.fake(*[new] * meta.UPLOAD_ATTEMPTS):
+            with self.assertRaises(RuntimeError):
+                self.run_adapter(meta.instagram)
+        # Only containers were created: never a publish call.
+        self.assertTrue(all(call[1].endswith("/media") for call in self.calls))
+        self.assertEqual(connection.request.call_count, meta.UPLOAD_ATTEMPTS)
 
     def test_tiktok_inbox_saves_rotated_token(self):
         with self.fake(({}, {"access_token": "t", "refresh_token": "next"}),
