@@ -6,7 +6,7 @@ You are on a shared machine with other services. Everything you run goes in a co
 - Log in as your own project user. It has no sudo and uses rootless Podman.
 - One folder per project: `~/apps/<name>/`, with its `Dockerfile`. Keep data in volumes named `<name>-...`.
 - Your user is capped at 384 MB of memory, half a CPU and 300 processes, and all project users
-  together at 1.5 GB. Stay small. Run long-lived services as units (below), not from your shell.
+  together at 1 GB. Stay small. Run long-lived services as units (below), not from your shell.
 
 ## Do not
 - Do not run services directly on the host (no `pip install`, `npm start`, `nohup`, cron or hand-written units).

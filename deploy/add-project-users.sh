@@ -6,8 +6,8 @@ set -eu
 keys=${1:?directory with .pub files}
 
 # One shared ceiling for all project users together, so the rest of the server keeps its share.
-# Size it to your machine: here 1.5 GB and two CPU threads of a 4 GB, 4 thread server.
-printf '[Slice]\nMemoryMax=1536M\nCPUQuota=200%%\nCPUWeight=50\nIOWeight=50\n' |
+# Size it to your machine: here 1 GB and two CPU threads of a 4 GB, 4 thread server.
+printf '[Slice]\nMemoryMax=1024M\nCPUQuota=200%%\nCPUWeight=50\nIOWeight=50\n' |
   sudo tee /etc/systemd/system/projects.slice >/dev/null
 for pub in "$keys"/*.pub; do
   user=$(basename "$pub" .pub)
