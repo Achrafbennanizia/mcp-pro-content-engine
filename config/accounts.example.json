@@ -1,0 +1,28 @@
+{
+  "timezone": "UTC",
+  "posts_per_day": 2,
+  "slots": [
+    "12:30",
+    "19:00"
+  ],
+  "accounts": [
+    {
+      "id": "history-instagram",
+      "platform": "instagram",
+      "enabled": true,
+      "credential_env_prefix": "HISTORY_INSTAGRAM"
+    },
+    {
+      "id": "history-youtube",
+      "platform": "youtube",
+      "enabled": true,
+      "credential_env_prefix": "HISTORY_YOUTUBE"
+    },
+    {
+      "id": "history-tiktok",
+      "platform": "tiktok",
+      "enabled": true,
+      "credential_env_prefix": "HISTORY_TIKTOK"
+    }
+  ]
+}
